@@ -1,10 +1,12 @@
 "use client";
 
 import { AlarmClock, CheckCircle2, ClipboardList, TriangleAlert } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
+import { BreakdownTable } from "@/components/reports/breakdown-table";
 import { StatCard } from "@/components/reports/stat-card";
 import { StatusBreakdownChart } from "@/components/reports/status-breakdown-chart";
-import { BreakdownTable } from "@/components/reports/breakdown-table";
 import { TaskTable } from "@/components/tasks/task-table";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   useDashboardSummary,
   useOverdueTasks,
@@ -19,76 +21,64 @@ export default function RaporlarPage() {
   const { data: termRows } = useTermBreakdown();
 
   if (isLoading || !summary) {
-    return <p className="text-sm text-muted-foreground">Yükleniyor...</p>;
+    return <div className="h-96 animate-pulse rounded-xl border border-border bg-card" aria-label="Raporlar yükleniyor" />;
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-lg font-semibold text-foreground">Raporlar</h1>
+    <div className="flex flex-col gap-7">
+      <PageHeader
+        eyebrow="Operasyon Görünümü"
+        title="Raporlar ve Analiz"
+        description="Görev performansını, gecikme risklerini ve tamamlanma oranlarını il ve dönem bazında değerlendirin."
+      />
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard
-          label="Toplam Görev"
-          value={String(summary.totalTasks)}
-          icon={ClipboardList}
-          tone="navy"
-        />
-        <StatCard
-          label="Tamamlanma Oranı"
-          value={`%${Math.round(summary.completionRate * 100)}`}
-          icon={CheckCircle2}
-          tone="primary"
-        />
-        <StatCard
-          label="Geciken Görev"
-          value={String(summary.overdueCount)}
-          icon={TriangleAlert}
-          tone="destructive"
-        />
-        <StatCard
-          label="Termini Yaklaşan"
-          value={String(summary.dueSoonCount)}
-          icon={AlarmClock}
-          tone="gold"
-        />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Toplam Görev" value={String(summary.totalTasks)} icon={ClipboardList} tone="navy" />
+        <StatCard label="Tamamlanma Oranı" value={`%${Math.round(summary.completionRate * 100)}`} icon={CheckCircle2} tone="primary" />
+        <StatCard label="Geciken Görev" value={String(summary.overdueCount)} icon={TriangleAlert} tone="destructive" />
+        <StatCard label="Termini Yaklaşan" value={String(summary.dueSoonCount)} icon={AlarmClock} tone="gold" />
       </div>
 
-      <div className="rounded-md border border-border bg-card p-4">
-        <h2 className="mb-3 text-sm font-semibold text-foreground">Durum Dağılımı</h2>
-        <StatusBreakdownChart byStatus={summary.byStatus} />
-      </div>
+      <Card>
+        <CardHeader className="border-b border-border/80">
+          <CardTitle>Durum Dağılımı</CardTitle>
+          <p className="text-xs text-muted-foreground">Tüm görevlerin güncel durumlara göre dağılımı</p>
+        </CardHeader>
+        <CardContent className="pt-5">
+          <StatusBreakdownChart byStatus={summary.byStatus} />
+        </CardContent>
+      </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <BreakdownTable
           title="İl Bazında Dağılım"
-          rows={
-            provinceRows?.map((r) => ({
-              key: r.provinceId,
-              name: r.provinceName,
-              total: r.total,
-              overdueCount: r.overdueCount,
-              completedCount: r.completedCount,
-            })) ?? []
-          }
+          rows={provinceRows?.map((row) => ({
+            key: row.provinceId,
+            name: row.provinceName,
+            total: row.total,
+            overdueCount: row.overdueCount,
+            completedCount: row.completedCount,
+          })) ?? []}
         />
         <BreakdownTable
           title="Dönem Bazında Dağılım"
-          rows={
-            termRows?.map((r) => ({
-              key: r.termId,
-              name: r.termName,
-              total: r.total,
-              overdueCount: r.overdueCount,
-              completedCount: r.completedCount,
-            })) ?? []
-          }
+          rows={termRows?.map((row) => ({
+            key: row.termId,
+            name: row.termName,
+            total: row.total,
+            overdueCount: row.overdueCount,
+            completedCount: row.completedCount,
+          })) ?? []}
         />
       </div>
 
-      <div>
-        <h2 className="mb-3 text-sm font-semibold text-foreground">Geciken Görevler</h2>
+      <section>
+        <div className="mb-3 flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-destructive" />
+          <h3 className="text-base font-semibold text-navy">Geciken Görevler</h3>
+        </div>
         <TaskTable tasks={overdueTasks ?? []} basePath="/gorevler" />
-      </div>
+      </section>
     </div>
   );
 }

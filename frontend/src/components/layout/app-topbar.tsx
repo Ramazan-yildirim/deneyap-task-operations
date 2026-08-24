@@ -1,8 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/components/auth/session-provider";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { NotificationDropdown } from "@/components/notifications/notification-dropdown";
 import { Button } from "@/components/ui/button";
 
@@ -13,8 +14,17 @@ function initials(fullName: string): string {
   return (first + last).toUpperCase();
 }
 
+function pageTitle(pathname: string) {
+  if (pathname.startsWith("/gorevlerim")) return "Görevlerim";
+  if (pathname.startsWith("/gorevler")) return "Görev Yönetimi";
+  if (pathname.startsWith("/raporlar")) return "Raporlar ve Analiz";
+  if (pathname.startsWith("/bildirimler")) return "Bildirim Merkezi";
+  return "Operasyon Merkezi";
+}
+
 export function AppTopbar() {
   const user = useSession();
+  const pathname = usePathname();
   const router = useRouter();
 
   async function handleLogout() {
@@ -24,24 +34,30 @@ export function AppTopbar() {
   }
 
   return (
-    <header className="border-b border-border bg-card">
-      <div className="brand-gradient h-0.5 w-full" aria-hidden />
-      <div className="flex h-14 items-center justify-between px-5">
-        <div />
-        <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-card/95 backdrop-blur">
+      <div className="brand-spectrum h-1 w-full lg:hidden" aria-hidden />
+      <div className="flex h-[4.25rem] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-4">
+          <BrandMark size="sm" className="lg:hidden" />
+          <div className="hidden min-w-0 lg:block">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">DENEYAP</p>
+            <h1 className="truncate text-lg font-semibold tracking-tight text-navy">{pageTitle(pathname)}</h1>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
           <NotificationDropdown />
+          <div className="hidden h-8 w-px bg-border sm:block" aria-hidden />
           <div className="flex items-center gap-2.5">
-            <div className="brand-gradient flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white">
+            <div className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm">
               {initials(user.fullName)}
             </div>
-            <div className="flex flex-col leading-tight">
-              <span className="text-sm font-medium text-foreground">{user.fullName}</span>
-              {user.province && (
-                <span className="text-xs text-muted-foreground">{user.province.name}</span>
-              )}
+            <div className="hidden flex-col leading-tight sm:flex">
+              <span className="max-w-40 truncate text-sm font-semibold text-foreground">{user.fullName}</span>
+              <span className="text-[11px] text-muted-foreground">{user.province?.name ?? "Genel Merkez"}</span>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Çıkış yap">
+          <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Çıkış yap" title="Çıkış yap">
             <LogOut className="h-4 w-4" />
           </Button>
         </div>

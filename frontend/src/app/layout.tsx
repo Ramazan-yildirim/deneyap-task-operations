@@ -1,17 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DENEYAP Görev Takip",
-  description: "DENEYAP Görev Takip ve Operasyon Sistemi",
+  title: {
+    default: "DENEYAP Görev Takip",
+    template: "%s | DENEYAP Görev Takip",
+  },
+  description: "T3 Vakfı DENEYAP Görev Takip ve Operasyon Sistemi",
+  icons: {
+    icon: "/brand/t3-symbol.png",
+    apple: "/brand/t3-symbol.png",
+  },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#102f50",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="tr">
       <body>

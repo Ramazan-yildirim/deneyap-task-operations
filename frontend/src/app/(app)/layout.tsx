@@ -12,11 +12,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <SessionProvider user={user}>
-      <div className="flex min-h-screen">
+      <div className="flex min-h-screen bg-background">
         <AppSidebar />
-        <div className="flex flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <AppTopbar />
-          <main className="flex-1 bg-background p-6">{children}</main>
+          <main className="page-surface flex-1 px-4 py-5 pb-28 sm:px-6 sm:py-7 lg:px-8 lg:pb-8">
+            <div className="enter-soft mx-auto w-full max-w-[92rem]">{children}</div>
+          </main>
         </div>
       </div>
     </SessionProvider>

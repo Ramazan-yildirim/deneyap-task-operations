@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Status, STATUS_LABELS } from "@deneyap/shared-types";
+import { PageHeader } from "@/components/layout/page-header";
 import { TaskTable } from "@/components/tasks/task-table";
+import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
-import { cn } from "@/lib/utils";
 
 const TABS: { label: string; value: Status | undefined }[] = [
   { label: "Tümü", value: undefined },
@@ -12,32 +13,30 @@ const TABS: { label: string; value: Status | undefined }[] = [
 ];
 
 export default function GorevlerimPage() {
-  const [activeTab, setActiveTab] = useState<Status | undefined>(undefined);
+  const [activeTab, setActiveTab] = useState<Status | undefined>();
   const { data, isLoading } = useTasks({ status: activeTab, pageSize: 100 });
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-semibold text-foreground">Görevlerim</h1>
-
-      <div className="flex flex-wrap gap-1 border-b border-border pb-2">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Görevlerim"
+        description="Size atanan işleri öncelik, durum ve termin bilgileriyle birlikte takip edin."
+      />
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-card p-1.5 shadow-sm">
         {TABS.map((tab) => (
-          <button
+          <Button
             key={tab.label}
+            size="sm"
+            variant={activeTab === tab.value ? "default" : "ghost"}
             onClick={() => setActiveTab(tab.value)}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-              activeTab === tab.value
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted",
-            )}
+            className="flex-auto sm:flex-none"
           >
             {tab.label}
-          </button>
+          </Button>
         ))}
       </div>
-
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Yükleniyor...</p>
+        <div className="h-72 animate-pulse rounded-xl border border-border bg-card" aria-label="Görevler yükleniyor" />
       ) : (
         <TaskTable tasks={data?.items ?? []} basePath="/gorevlerim" showAssignee={false} />
       )}
