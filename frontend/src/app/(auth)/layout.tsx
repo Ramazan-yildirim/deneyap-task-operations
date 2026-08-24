@@ -1,46 +1,37 @@
-import { BrandIcon } from "@/components/layout/brand-mark";
+import {
+  FoundationLogo,
+  NationalTechnologyLogo,
+} from "@/components/layout/brand-mark";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen flex-col md:flex-row">
-      <section className="relative hidden w-full flex-col justify-between overflow-hidden bg-navy px-10 py-12 text-navy-foreground md:flex md:w-[42%]">
-        <div
-          aria-hidden
-          className="brand-gradient absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-20 blur-2xl"
-        />
-        <div
-          aria-hidden
-          className="brand-gradient absolute -bottom-32 -left-16 h-80 w-80 rounded-full opacity-10 blur-3xl"
-        />
+    <main className="auth-page relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-8">
+      {/* ── Soft ambient glow ── */}
+      <div className="auth-glow auth-glow--warm" aria-hidden />
+      <div className="auth-glow auth-glow--accent" aria-hidden />
 
-        <div className="relative flex items-center gap-3">
-          <BrandIcon className="h-11 w-11" />
-          <span className="text-lg font-bold tracking-tight">DENEYAP</span>
-        </div>
+      {/* ── Top spectrum bar ── */}
+      <div className="brand-spectrum fixed left-0 right-0 top-0 z-20 h-1" aria-hidden />
 
-        <div className="relative flex flex-col gap-3">
-          <h1 className="text-3xl font-bold leading-tight">
-            Görev Takip ve Operasyon Sistemi
-          </h1>
-          <p className="max-w-sm text-sm text-white/70">
-            İl sorumlularına verilen görevleri tek merkezden izleyin, termin
-            risklerini anında görün.
-          </p>
-        </div>
+      {/* ── Header: logos ── */}
+      <header className="relative z-10 mb-10 flex w-full max-w-md items-center justify-between">
+        <FoundationLogo className="h-11 w-32 rounded-lg bg-white px-2 shadow-sm" />
+        <NationalTechnologyLogo className="h-11 w-20 rounded-lg bg-white p-1.5 shadow-sm" />
+      </header>
 
-        <p className="relative text-xs text-white/50">
+      {/* ── Login card ── */}
+      <section className="relative z-10 w-full max-w-md">
+        {children}
+      </section>
+
+      {/* ── Footer ── */}
+      <footer className="relative z-10 mt-10 text-center">
+        <p className="text-[11px] leading-5 text-white/30">
           T3 Vakfı · DENEYAP Koordinatörlüğü
+          <br />
+          Görev Takip ve Operasyon Sistemi
         </p>
-      </section>
-
-      <section className="flex flex-1 items-center justify-center bg-background px-4 py-12">
-        <div className="w-full max-w-sm">
-          <div className="mb-6 flex justify-center md:hidden">
-            <BrandIcon className="h-12 w-12" />
-          </div>
-          {children}
-        </div>
-      </section>
+      </footer>
     </main>
   );
 }
