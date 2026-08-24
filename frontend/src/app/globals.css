@@ -32,30 +32,30 @@
 }
 
 :root {
-  --background: #f5f7fa;
-  --foreground: #15243b;
+  --background: #f4f6fa;
+  --foreground: #0c182b;
   --card: #ffffff;
-  --card-foreground: #15243b;
-  --border: #dfe5ec;
-  --input: #d7dee8;
+  --card-foreground: #0c182b;
+  --border: #dbe3ed;
+  --input: #d4dde8;
   --ring: #d6202f;
   --primary: #d6202f;
   --primary-foreground: #ffffff;
-  --secondary: #eaf2f8;
-  --secondary-foreground: #123e64;
-  --accent: #fff3d3;
-  --accent-foreground: #7b4d00;
-  --navy: #102f50;
+  --secondary: #eaf1f8;
+  --secondary-foreground: #0e3256;
+  --accent: #fff4db;
+  --accent-foreground: #7d4d00;
+  --navy: #0b1c33;
   --navy-foreground: #ffffff;
   --gold: #f5a800;
   --gold-foreground: #2b230b;
   --sky: #22a9d6;
-  --sky-foreground: #082f49;
-  --muted: #eef2f6;
-  --muted-foreground: #657186;
+  --sky-foreground: #062f4a;
+  --muted: #edf2f7;
+  --muted-foreground: #5e6d82;
   --destructive: #b91c2b;
   --destructive-foreground: #ffffff;
-  --radius: 0.7rem;
+  --radius: 0.75rem;
 }
 
 * { border-color: var(--border); }
@@ -73,154 +73,226 @@ body {
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 
 ::selection {
-  background: color-mix(in srgb, var(--primary) 20%, white);
+  background: color-mix(in srgb, var(--primary) 22%, white);
   color: var(--navy);
 }
 
 /* ═══════════════════════════════════════════════════════
-   Brand utilities
+   T3 Brand Utilities & Gradients (3 Core Colors: Red, Gold, Blue)
    ═══════════════════════════════════════════════════════ */
 
 .brand-gradient {
-  background-image: linear-gradient(120deg, #b91c2b 0%, #e12a25 38%, #f05a24 68%, #f5a800 100%);
+  background-image: linear-gradient(135deg, #d6202f 0%, #f5a800 50%, #0b74ba 100%);
 }
 
 .brand-spectrum {
-  background-image: linear-gradient(90deg, #d6202f 0 25%, #f5a800 25% 50%, #22a9d6 50% 75%, #164e80 75% 100%);
+  background-image: linear-gradient(90deg, #d6202f 0% 33.33%, #f5a800 33.33% 66.66%, #0b74ba 66.66% 100%);
 }
 
-.tech-grid {
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 32px 32px;
+.brand-spectrum-v {
+  background-image: linear-gradient(180deg, #d6202f 0% 33.33%, #f5a800 33.33% 66.66%, #0b74ba 66.66% 100%);
 }
 
 .page-surface {
   background-image:
-    radial-gradient(circle at 100% 0%, rgb(34 169 214 / 0.07), transparent 22rem),
-    radial-gradient(circle at 0% 100%, rgb(245 168 0 / 0.055), transparent 24rem);
+    radial-gradient(circle at 100% 0%, rgb(11 116 186 / 0.08), transparent 26rem),
+    radial-gradient(circle at 0% 100%, rgb(245 168 0 / 0.06), transparent 28rem),
+    radial-gradient(circle at 50% 50%, rgb(214 32 47 / 0.03), transparent 32rem);
 }
 
 /* ═══════════════════════════════════════════════════════
-   Auth page — full-screen login
+   T3 Auth Page — Soft Seamless Mesh Layout
+   Top Center: Red (#d6202f)
+   Bottom Left: T3 Authentic Blue (#0b74ba)
+   Bottom Right: Yellow (#f5a800)
    ═══════════════════════════════════════════════════════ */
 
 .auth-page {
-  background: #1a1a2e;
+  position: relative;
+  background-color: #d6202f;
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(30, 30, 52, 1) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(40, 20, 20, 0.5) 0%, transparent 50%);
+    radial-gradient(ellipse 95% 70% at 50% -10%, rgba(214, 32, 47, 0.95) 0%, transparent 75%),
+    radial-gradient(ellipse 85% 75% at -5% 105%, rgba(11, 116, 186, 0.92) 0%, transparent 70%),
+    radial-gradient(ellipse 85% 75% at 105% 105%, rgba(245, 168, 0, 0.9) 0%, transparent 70%),
+    linear-gradient(180deg, #d6202f 0%, #e6522c 50%, #f5a800 100%);
+  background-attachment: fixed;
 }
 
-/* ── Subtle ambient glows (NOT neon) ── */
+/* Ambient glow blobs with deep diffusion (blur 140px) for ultra-soft transition */
 .auth-glow {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(100px);
+  filter: blur(140px);
   pointer-events: none;
 }
 
-.auth-glow--warm {
-  width: 500px;
-  height: 400px;
-  bottom: -15%;
-  right: -10%;
-  background: rgba(214, 32, 47, 0.08);
+.auth-glow--top-red {
+  width: 90vw;
+  height: 65vh;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 30%, #d6202f 0%, rgba(214, 32, 47, 0.8) 50%, transparent 80%);
+  opacity: 0.85;
 }
 
-.auth-glow--accent {
-  width: 400px;
-  height: 350px;
-  top: -10%;
-  left: -8%;
-  background: rgba(245, 168, 0, 0.06);
+.auth-glow--bottom-left-blue {
+  width: 75vw;
+  height: 70vh;
+  bottom: -20%;
+  left: -20%;
+  background: radial-gradient(ellipse at 30% 70%, #0b74ba 0%, rgba(11, 116, 186, 0.85) 50%, transparent 80%);
+  opacity: 0.88;
 }
 
-/* ── Solid card with subtle shadow ── */
+.auth-glow--bottom-right-yellow {
+  width: 75vw;
+  height: 70vh;
+  bottom: -20%;
+  right: -20%;
+  background: radial-gradient(ellipse at 70% 70%, #f5a800 0%, rgba(245, 168, 0, 0.85) 50%, transparent 80%);
+  opacity: 0.85;
+}
+
+
+
+
+
+/* ── Millî Teknoloji Hamlesi Filigran (White Watermark) ── */
+.auth-watermark-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.auth-watermark-img {
+  width: min(95vw, 1200px);
+  height: auto;
+  opacity: 0.16;
+  filter: brightness(0) invert(1) drop-shadow(0 0 35px rgba(255, 255, 255, 0.35));
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 50%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 50%, transparent 98%);
+  transform: rotate(-2deg);
+}
+
+
+/* ── T3 Auth Card ── */
 .auth-card {
+  position: relative;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.07),
-    0 10px 30px -5px rgba(0, 0, 0, 0.12);
+    0 15px 35px -5px rgba(185, 28, 43, 0.35),
+    0 25px 60px -10px rgba(0, 0, 0, 0.2);
+  border-radius: 1.25rem;
 }
+
+
 
 /* ── Auth inputs ── */
 .auth-input {
   display: flex;
   width: 100%;
-  height: 2.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid #d1d5db;
+  height: 2.85rem;
+  border-radius: 0.6rem;
+  border: 1.5px solid #d4dde8;
   background: #ffffff;
-  padding: 0.5rem 0.875rem;
-  font-size: 0.875rem;
-  color: #1f2937;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.9rem;
+  color: #0c182b;
+  transition: all 200ms ease;
   outline: none;
 }
 
 .auth-input::placeholder {
-  color: #9ca3af;
+  color: #909eaf;
+}
+
+.auth-input:hover:not(:focus) {
+  border-color: #b8c7d9;
+  background-color: #fafbfc;
 }
 
 .auth-input:focus {
   border-color: #d6202f;
-  box-shadow: 0 0 0 3px rgba(214, 32, 47, 0.1);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(214, 32, 47, 0.12);
 }
 
 .auth-input[aria-invalid="true"] {
   border-color: #dc2626;
+  background-color: #fffafa;
 }
 
 .auth-input[aria-invalid="true"]:focus {
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+  box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.14);
 }
 
 /* ── Submit button ── */
 .auth-submit-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   width: 100%;
-  height: 2.85rem;
-  border-radius: 0.5rem;
+  height: 3rem;
+  border-radius: 0.65rem;
   border: none;
-  font-size: 0.875rem;
+  font-size: 0.925rem;
   font-weight: 600;
-  color: white;
+  letter-spacing: 0.01em;
+  color: #ffffff;
   cursor: pointer;
-  background: #d6202f;
-  box-shadow: 0 1px 3px rgba(214, 32, 47, 0.2);
-  transition: background 200ms ease, box-shadow 200ms ease, transform 150ms ease;
+  background: linear-gradient(135deg, #d6202f 0%, #b91c2b 100%);
+  box-shadow:
+    0 2px 4px rgba(214, 32, 47, 0.2),
+    0 8px 16px -2px rgba(214, 32, 47, 0.35);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
 }
 
 .auth-submit-btn:hover:not(:disabled) {
-  background: #c41824;
-  box-shadow: 0 2px 8px rgba(214, 32, 47, 0.25);
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #e12a25 0%, #c41824 100%);
+  box-shadow:
+    0 4px 8px rgba(214, 32, 47, 0.25),
+    0 12px 24px -2px rgba(214, 32, 47, 0.45);
+  transform: translateY(-1.5px);
 }
 
 .auth-submit-btn:active:not(:disabled) {
   transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(214, 32, 47, 0.3);
 }
 
 .auth-submit-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 /* ═══════════════════════════════════════════════════════
-   General animations
+   General Animations
    ═══════════════════════════════════════════════════════ */
 
 @media (prefers-reduced-motion: no-preference) {
   .enter-soft { animation: enter-soft 450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .pulse-subtle { animation: pulse-subtle 4s ease-in-out infinite; }
 }
 
 @keyframes enter-soft {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 0.08; transform: scale(1.05) rotate(-3deg); }
+  50% { opacity: 0.12; transform: scale(1.08) rotate(-2deg); }
+}
+

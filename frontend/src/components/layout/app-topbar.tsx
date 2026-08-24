@@ -34,30 +34,30 @@ export function AppTopbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-card/95 backdrop-blur">
-      <div className="brand-spectrum h-1 w-full lg:hidden" aria-hidden />
-      <div className="flex h-[4.25rem] items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-card/95 backdrop-blur-md">
+      <div className="brand-spectrum h-1 w-full" aria-hidden />
+      <div className="flex h-[4rem] items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-4">
           <BrandMark size="sm" className="lg:hidden" />
           <div className="hidden min-w-0 lg:block">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">DENEYAP</p>
-            <h1 className="truncate text-lg font-semibold tracking-tight text-navy">{pageTitle(pathname)}</h1>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">T3 VAKFI &middot; DENEYAP TÜRKİYE</p>
+            <h1 className="truncate text-lg font-bold tracking-tight text-navy">{pageTitle(pathname)}</h1>
           </div>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
           <NotificationDropdown />
-          <div className="hidden h-8 w-px bg-border sm:block" aria-hidden />
+          <div className="hidden h-7 w-px bg-border sm:block" aria-hidden />
           <div className="flex items-center gap-2.5">
-            <div className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm">
+            <div className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm ring-2 ring-primary/20">
               {initials(user.fullName)}
             </div>
             <div className="hidden flex-col leading-tight sm:flex">
-              <span className="max-w-40 truncate text-sm font-semibold text-foreground">{user.fullName}</span>
-              <span className="text-[11px] text-muted-foreground">{user.province?.name ?? "Genel Merkez"}</span>
+              <span className="max-w-44 truncate text-sm font-semibold text-foreground">{user.fullName}</span>
+              <span className="text-[11px] font-medium text-muted-foreground">{user.province?.name ?? "Genel Merkez Operasyon"}</span>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Çıkış yap" title="Çıkış yap">
+          <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Çıkış yap" title="Çıkış yap" className="hover:bg-red-50 hover:text-red-600 transition-colors">
             <LogOut className="h-4 w-4" />
           </Button>
         </div>
@@ -65,3 +65,4 @@ export function AppTopbar() {
     </header>
   );
 }
+

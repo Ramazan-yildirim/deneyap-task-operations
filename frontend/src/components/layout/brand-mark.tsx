@@ -5,7 +5,7 @@ export function BrandIcon({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-white shadow-sm",
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-white shadow-sm p-1",
         className,
       )}
     >
@@ -14,7 +14,7 @@ export function BrandIcon({ className }: { className?: string }) {
         alt="T3 Vakfı"
         width={1580}
         height={1450}
-        className="h-[82%] w-[82%] object-contain"
+        className="h-full w-full object-contain"
         priority
       />
     </span>
@@ -30,26 +30,26 @@ export function BrandMark({
   className?: string;
   inverse?: boolean;
 }) {
-  const logoSize = size === "lg" ? "h-14 w-44" : size === "sm" ? "h-8 w-28" : "h-11 w-36";
+  const logoSize = size === "lg" ? "h-12 w-40" : size === "sm" ? "h-8 w-28" : "h-10 w-36";
 
   return (
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
-      <div className={cn("relative shrink-0 overflow-hidden rounded-lg bg-white px-1.5", logoSize)}>
+      <div className={cn("relative shrink-0 overflow-hidden rounded-xl bg-white px-2 py-1 shadow-sm border border-slate-100", logoSize)}>
         <Image
           src="/brand/deneyap-compact.png"
-          alt="DENEYAP"
+          alt="DENEYAP Türkiye"
           fill
-          sizes={size === "lg" ? "176px" : size === "sm" ? "112px" : "144px"}
+          sizes={size === "lg" ? "160px" : size === "sm" ? "112px" : "144px"}
           className="object-contain"
           priority
         />
       </div>
       <div className="hidden min-w-0 flex-col leading-tight xl:flex">
-        <span className={cn("text-[11px] font-semibold uppercase tracking-[0.16em]", inverse ? "text-white/55" : "text-muted-foreground")}>
-          Operasyon Merkezi
+        <span className={cn("text-[10px] font-bold uppercase tracking-[0.18em]", inverse ? "text-red-400" : "text-primary")}>
+          DENEYAP TÜRKİYE
         </span>
-        <span className={cn("truncate text-sm font-semibold", inverse ? "text-white" : "text-navy")}>
-          Görev Takip Sistemi
+        <span className={cn("truncate text-xs font-semibold", inverse ? "text-white/90" : "text-navy")}>
+          Operasyon Portalı
         </span>
       </div>
     </div>
@@ -58,13 +58,13 @@ export function BrandMark({
 
 export function FoundationLogo({ className }: { className?: string }) {
   return (
-    <div className={cn("relative bg-white", className)}>
+    <div className={cn("relative bg-white rounded-xl p-2 border border-slate-200/60 shadow-sm", className)}>
       <Image
         src="/brand/t3-vakfi-compact.png"
         alt="Türkiye Teknoloji Takımı Vakfı"
         fill
         sizes="180px"
-        className="object-contain"
+        className="object-contain p-1.5"
         priority
       />
     </div>
@@ -73,14 +73,15 @@ export function FoundationLogo({ className }: { className?: string }) {
 
 export function NationalTechnologyLogo({ className }: { className?: string }) {
   return (
-    <div className={cn("relative bg-white", className)}>
+    <div className={cn("relative bg-white rounded-xl p-1.5 border border-slate-200/60 shadow-sm", className)}>
       <Image
         src="/brand/milli-teknoloji-hamlesi-compact.png"
         alt="Millî Teknoloji Hamlesi"
         fill
         sizes="140px"
-        className="object-contain"
+        className="object-contain p-1"
       />
     </div>
   );
 }
+

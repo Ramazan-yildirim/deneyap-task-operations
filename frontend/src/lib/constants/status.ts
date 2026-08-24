@@ -7,15 +7,15 @@ export const STATUS_CONFIG: Record<Status, { label: string; className: string }>
   },
   [Status.DEVAM_EDIYOR]: {
     label: "Devam Ediyor",
-    className: "bg-blue-100 text-blue-700 border-blue-200",
+    className: "bg-sky-50 text-sky-700 border-sky-200 font-medium",
   },
   [Status.TAMAMLANDI]: {
     label: "Tamamlandı",
-    className: "bg-green-100 text-green-700 border-green-200",
+    className: "bg-emerald-50 text-emerald-700 border-emerald-200 font-medium",
   },
   [Status.GECIKTI]: {
     label: "Gecikti",
-    className: "bg-red-100 text-red-700 border-red-200",
+    className: "bg-red-50 text-[#d6202f] border-red-200 font-semibold",
   },
 };
 
@@ -30,12 +30,13 @@ export const PRIORITY_CONFIG: Record<Priority, { label: string; className: strin
   },
   [Priority.YUKSEK]: {
     label: "Yüksek",
-    className: "bg-orange-50 text-orange-700 border-orange-200",
+    className: "bg-amber-50 text-amber-700 border-amber-200 font-medium",
   },
   [Priority.KRITIK]: {
     label: "Kritik",
-    className: "bg-red-600 text-white border-red-600",
+    className: "bg-[#d6202f] text-white border-[#d6202f] shadow-xs font-semibold",
   },
 };
 
-export const DUE_SOON_BADGE_CLASSNAME = "bg-amber-100 text-amber-800 border-amber-200";
+export const DUE_SOON_BADGE_CLASSNAME = "bg-amber-50 text-amber-800 border-amber-200";
+
