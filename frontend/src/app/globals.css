@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --radius-md: var(--radius);
+}
+
+/*
+ * DENEYAP / T3 Vakfı marka paleti — deneyap.org ve t3vakfi.org'un kendi
+ * stylesheet'lerinden (cdn.deneyap.org, cdnv2.t3vakfi.org) alınan baskın
+ * renklere dayanır: lacivert + turuncu + altın üçlüsü, DENEYAP logosundaki
+ * üç renkli gradyanla örtüşür.
+ */
+:root {
+  --background: #f6f7f9;
+  --foreground: #14213a;
+  --card: #ffffff;
+  --card-foreground: #14213a;
+  --border: #e2e5eb;
+  --ring: #f0631e;
+
+  --primary: #f0631e;
+  --primary-foreground: #ffffff;
+
+  --navy: #0f3d63;
+  --navy-foreground: #ffffff;
+
+  --gold: #f5a623;
+  --gold-foreground: #14213a;
+
+  --muted: #eef0f4;
+  --muted-foreground: #5b6478;
+
+  --destructive: #9d1f22;
+  --destructive-foreground: #fef2f2;
+
+  --radius: 0.6rem;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  border-color: var(--border);
+}
+
+/* Marka gradyanı — logo işareti, üst şerit ve vurgu öğelerinde kullanılır. */
+.brand-gradient {
+  background-image: linear-gradient(135deg, #f0631e 0%, #f5a623 55%, #fbc740 100%);
+}

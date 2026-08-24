@@ -1,0 +1,27 @@
+{
+  "name": "deneyap-task-operations",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Deneyap Görev Takip ve Operasyon Sistemi — monorepo root",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "postinstall": "npm run build --workspace=packages/shared-types",
+    "dev:backend": "npm run start:dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=packages/shared-types && npm run build --workspace=backend && npm run build --workspace=frontend",
+    "build:backend": "npm run build --workspace=packages/shared-types && npm run build --workspace=backend",
+    "build:frontend": "npm run build --workspace=packages/shared-types && npm run build --workspace=frontend",
+    "lint": "npm run lint --workspace=backend && npm run lint --workspace=frontend",
+    "typecheck:frontend": "npm run typecheck --workspace=frontend",
+    "test": "npm run test --workspace=backend",
+    "prisma:migrate": "npm run prisma:migrate --workspace=backend",
+    "prisma:seed": "npm run prisma:seed --workspace=backend"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

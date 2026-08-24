@@ -1,0 +1,151 @@
+// DENEYAP Görev Takip ve Operasyon Sistemi — Prisma şeması
+// Enum değerleri packages/shared-types/src/index.ts ile birebir aynı kalmalıdır.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MERKEZ_OPERASYON
+  IL_SORUMLUSU
+  KOORDINATOR
+  YETKILI_YONETICI
+}
+
+enum Priority {
+  DUSUK
+  NORMAL
+  YUKSEK
+  KRITIK
+}
+
+enum Status {
+  BEKLIYOR
+  DEVAM_EDIYOR
+  TAMAMLANDI
+  GECIKTI
+}
+
+enum NotificationType {
+  GOREV_ATANDI
+  DURUM_DEGISTI
+  NOT_EKLENDI
+  TERMIN_YAKLASIYOR
+  TERMIN_GECTI
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  role         Role
+  provinceId   String?
+  province     Province? @relation(fields: [provinceId], references: [id])
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  createdTasks  Task[]         @relation("TaskCreator")
+  assignedTasks Task[]         @relation("TaskAssignee")
+  taskUpdates   TaskUpdate[]
+  notifications Notification[]
+
+  @@index([role])
+  @@index([provinceId])
+}
+
+model Province {
+  id    String @id @default(uuid())
+  code  Int    @unique
+  name  String @unique
+  users User[]
+  tasks Task[]
+}
+
+model Term {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  tasks     Task[]
+}
+
+model Task {
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+
+  provinceId String
+  province   Province @relation(fields: [provinceId], references: [id])
+
+  assigneeId String
+  assignee   User   @relation("TaskAssignee", fields: [assigneeId], references: [id])
+
+  creatorId String
+  creator   User   @relation("TaskCreator", fields: [creatorId], references: [id])
+
+  termId String
+  term   Term   @relation(fields: [termId], references: [id])
+
+  priority Priority @default(NORMAL)
+  status   Status   @default(BEKLIYOR)
+
+  dueDate           DateTime
+  completedAt       DateTime?
+  /// Overdue job'ın "yaklaşıyor" bildirimini tekrar üretmemesi için idempotency alanı.
+  dueSoonNotifiedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  updates       TaskUpdate[]
+  notifications Notification[]
+
+  @@index([status])
+  @@index([provinceId])
+  @@index([assigneeId])
+  @@index([termId])
+  @@index([dueDate])
+}
+
+model TaskUpdate {
+  id     String @id @default(uuid())
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  /// Null ise bu kayıt bir insan tarafından değil, overdue job tarafından otomatik oluşturulmuştur.
+  authorId String?
+  author   User?   @relation(fields: [authorId], references: [id])
+
+  note       String?
+  /// Durum manuel/otomatik değiştiğinde önceki/sonraki durum burada tutulur; sadece not eklemede null kalır.
+  statusFrom Status?
+  statusTo   Status?
+
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model Notification {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  taskId String?
+  task   Task?   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  type      NotificationType
+  message   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+}
