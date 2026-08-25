@@ -1,0 +1,17 @@
+import { IsString, IsOptional, MinLength, IsEnum } from 'class-validator';
+import { Status } from '@deneyap/shared-types';
+
+export class UpdateEpicDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsEnum(Status)
+  status?: Status;
+}
