@@ -25,8 +25,10 @@ import { CreateTaskDto } from "./dto/create-task.dto";
 import { UpdateTaskDto } from "./dto/update-task.dto";
 import { ReassignTaskDto } from "./dto/reassign-task.dto";
 import { UpdateTaskStatusDto } from "./dto/update-task-status.dto";
+import { UpdateTaskPriorityDto } from "./dto/update-task-priority.dto";
 import { AddTaskNoteDto } from "./dto/add-task-note.dto";
 import { QueryTasksDto } from "./dto/query-tasks.dto";
+import { BulkCreateTaskDto } from "./dto/bulk-create-task.dto";
 import {
   mapTaskToDto,
   mapTaskUpdateToDto,
@@ -60,6 +62,7 @@ export class TasksService {
       provinceId: query.provinceId,
       assigneeId: query.assigneeId,
       termId: query.termId,
+      featureId: query.featureId,
       ...(query.onlyOverdue ? { status: PrismaStatus.GECIKTI } : {}),
     };
 
@@ -114,6 +117,8 @@ export class TasksService {
         termId: dto.termId,
         priority: dto.priority as PrismaPriority | undefined,
         dueDate: new Date(dto.dueDate),
+        featureId: dto.featureId,
+        parentId: dto.parentId,
         updates: {
           create: {
             authorId: creator.id,
@@ -134,6 +139,73 @@ export class TasksService {
     });
 
     return mapTaskToDto(task, this.getDueSoonDays());
+  }
+
+  /**
+   * Toplu Görev Atama: Merkez ekip aynı görevi birden fazla ile tek seferde atar.
+   * Her il için o ilin IL_SORUMLUSU rolündeki aktif kullanıcıyı atar.
+   */
+  async bulkCreate(
+    dto: BulkCreateTaskDto,
+    creator: AuthUser,
+  ): Promise<{ created: number; skipped: string[] }> {
+    const skipped: string[] = [];
+    let created = 0;
+
+    await this.prisma.$transaction(async (tx) => {
+      for (const provinceId of dto.provinceIds) {
+        const assignee = await tx.user.findFirst({
+          where: { provinceId, role: 'IL_SORUMLUSU', isActive: true },
+          select: { id: true, fullName: true },
+        });
+
+        if (!assignee) {
+          skipped.push(provinceId);
+          continue;
+        }
+
+        const task = await tx.task.create({
+          data: {
+            title: dto.title,
+            description: dto.description,
+            provinceId,
+            assigneeId: assignee.id,
+            creatorId: creator.id,
+            termId: dto.termId,
+            priority: dto.priority as PrismaPriority | undefined,
+            dueDate: new Date(dto.dueDate),
+            featureId: dto.featureId,
+            updates: {
+              create: {
+                authorId: creator.id,
+                statusFrom: null,
+                statusTo: PrismaStatus.BEKLIYOR,
+                note: 'Toplu atama ile görev oluşturuldu.',
+              },
+            },
+            histories: {
+              create: {
+                userId: creator.id,
+                oldStatus: null,
+                newStatus: PrismaStatus.BEKLIYOR,
+                note: 'Toplu atama ile görev oluşturuldu.',
+              },
+            },
+          },
+        });
+
+        await this.notifications.create({
+          userId: assignee.id,
+          type: NotificationType.GOREV_ATANDI,
+          message: `"${task.title}" başlıklı yeni bir görev size atandı.`,
+          taskId: task.id,
+        });
+
+        created++;
+      }
+    });
+
+    return { created, skipped };
   }
 
   async findAll(
@@ -190,6 +262,8 @@ export class TasksService {
         description: dto.description,
         priority: dto.priority as PrismaPriority | undefined,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
+        featureId: dto.featureId,
+        parentId: dto.parentId,
       },
       include: TASK_INCLUDE,
     });
@@ -248,17 +322,30 @@ export class TasksService {
     this.assertCanView(existing, user);
     this.assertCoordinatorCanUpdateStatus(existing, user);
 
+    const isTamamlandi = dto.status === Status.TAMAMLANDI;
+
     const task = await this.prisma.task.update({
       where: { id },
       data: {
         status: dto.status as PrismaStatus,
-        completedAt: dto.status === Status.TAMAMLANDI ? new Date() : null,
+        completedAt: isTamamlandi ? new Date() : null,
+        ...(dto.evidenceUrl !== undefined
+          ? { evidenceUrl: dto.evidenceUrl }
+          : {}),
         updates: {
           create: {
             authorId: user.id,
             statusFrom: existing.status,
             statusTo: dto.status as PrismaStatus,
             note: dto.note,
+          },
+        },
+        histories: {
+          create: {
+            userId: user.id,
+            oldStatus: existing.status,
+            newStatus: dto.status as PrismaStatus,
+            note: dto.note ?? null,
           },
         },
       },
@@ -272,6 +359,42 @@ export class TasksService {
         userId: notifyUserId,
         type: NotificationType.DURUM_DEGISTI,
         message: `"${task.title}" görevinin durumu güncellendi.`,
+        taskId: task.id,
+      });
+    }
+
+    return mapTaskToDto(task, this.getDueSoonDays());
+  }
+
+  async updatePriority(
+    id: string,
+    dto: UpdateTaskPriorityDto,
+    user: AuthUser,
+  ): Promise<TaskDto> {
+    const existing = await this.findTaskOrThrow(id);
+    this.assertCanView(existing, user);
+
+    const task = await this.prisma.task.update({
+      where: { id },
+      data: {
+        priority: dto.priority as PrismaPriority,
+        updates: {
+          create: {
+            authorId: user.id,
+            note: dto.note || `Görevin önceliği "${dto.priority}" olarak güncellendi.`,
+          },
+        },
+      },
+      include: TASK_INCLUDE,
+    });
+
+    const notifyUserId =
+      user.id === existing.creatorId ? existing.assigneeId : existing.creatorId;
+    if (notifyUserId !== user.id) {
+      await this.notifications.create({
+        userId: notifyUserId,
+        type: NotificationType.DURUM_DEGISTI,
+        message: `"${task.title}" görevinin önceliği güncellendi.`,
         taskId: task.id,
       });
     }
@@ -321,5 +444,45 @@ export class TasksService {
     });
 
     return updates.map(mapTaskUpdateToDto);
+  }
+
+  /**
+   * Görev durum değişikliği tarihçesini döner (TaskHistory).
+   * Timeline UI için kullanılır.
+   */
+  async getHistory(
+    id: string,
+    user: AuthUser,
+  ): Promise<
+    Array<{
+      id: string;
+      userId: string | null;
+      userFullName: string | null;
+      oldStatus: string | null;
+      newStatus: string;
+      note: string | null;
+      createdAt: Date;
+    }>
+  > {
+    const existing = await this.findTaskOrThrow(id);
+    this.assertCanView(existing, user);
+
+    const histories = await this.prisma.taskHistory.findMany({
+      where: { taskId: id },
+      include: {
+        user: { select: { id: true, fullName: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return histories.map((h) => ({
+      id: h.id,
+      userId: h.userId,
+      userFullName: h.user?.fullName ?? null,
+      oldStatus: h.oldStatus,
+      newStatus: h.newStatus,
+      note: h.note,
+      createdAt: h.createdAt,
+    }));
   }
 }

@@ -130,6 +130,20 @@ export interface TaskDto {
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  featureId?: string | null;
+  parentId?: string | null;
+  feature?: {
+    id: string;
+    title: string;
+    epic?: {
+      id: string;
+      title: string;
+      demand?: {
+        id: string;
+        title: string;
+      };
+    };
+  } | null;
   /** Backend tarafında hesaplanır: termine kalan gün negatifse geçmiş demektir. */
   daysUntilDue: number;
   isDueSoon: boolean;
@@ -157,4 +171,36 @@ export interface DashboardSummaryDto {
   overdueCount: number;
   dueSoonCount: number;
   completionRate: number;
+}
+
+export interface DemandDto {
+  id: string;
+  title: string;
+  description: string | null;
+  status: Status;
+  creator: UserSummaryDto;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EpicDto {
+  id: string;
+  title: string;
+  description: string | null;
+  status: Status;
+  demandId: string;
+  creator: UserSummaryDto;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FeatureDto {
+  id: string;
+  title: string;
+  description: string | null;
+  status: Status;
+  epicId: string;
+  creator: UserSummaryDto;
+  createdAt: string;
+  updatedAt: string;
 }

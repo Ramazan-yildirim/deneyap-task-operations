@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsString } from "class-validator";
+import { IsIn, IsOptional, IsString, IsUrl } from "class-validator";
 import { MANUAL_STATUS_OPTIONS, Status } from "@deneyap/shared-types";
 
 export class UpdateTaskStatusDto {
@@ -11,4 +11,12 @@ export class UpdateTaskStatusDto {
   @IsOptional()
   @IsString()
   note?: string;
+
+  /**
+   * İl sorumlusunun görevi TAMAMLANDI olarak işaretlerken sunduğu kanıt linki.
+   * Drive, Docs veya herhangi bir geçerli URL olabilir.
+   */
+  @IsOptional()
+  @IsUrl({}, { message: "Geçerli bir URL giriniz (örn: https://drive.google.com/...)." })
+  evidenceUrl?: string;
 }

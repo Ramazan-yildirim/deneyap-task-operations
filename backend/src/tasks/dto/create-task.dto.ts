@@ -25,4 +25,12 @@ export class CreateTaskDto {
 
   @IsDateString()
   dueDate!: string;
+
+  @IsOptional()
+  @IsString()
+  featureId?: string;
+
+  @IsOptional()
+  @IsString()
+  parentId?: string;
 }

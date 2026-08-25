@@ -7,6 +7,15 @@ export const TASK_INCLUDE = {
   term: true,
   assignee: { include: { province: true } },
   creator: { include: { province: true } },
+  feature: {
+    include: {
+      epic: {
+        include: {
+          demand: true,
+        },
+      },
+    },
+  },
 } satisfies Prisma.TaskInclude;
 
 export const TASK_UPDATE_INCLUDE = {
@@ -49,6 +58,26 @@ export function mapTaskToDto(task: TaskWithRelations, dueSoonDays: number): Task
     completedAt: task.completedAt ? task.completedAt.toISOString() : null,
     createdAt: task.createdAt.toISOString(),
     updatedAt: task.updatedAt.toISOString(),
+    featureId: task.featureId,
+    parentId: task.parentId,
+    feature: task.feature
+      ? {
+          id: task.feature.id,
+          title: task.feature.title,
+          epic: task.feature.epic
+            ? {
+                id: task.feature.epic.id,
+                title: task.feature.epic.title,
+                demand: task.feature.epic.demand
+                  ? {
+                      id: task.feature.epic.demand.id,
+                      title: task.feature.epic.demand.title,
+                    }
+                  : undefined,
+              }
+            : undefined,
+        }
+      : null,
     daysUntilDue,
     isDueSoon,
   };

@@ -24,6 +24,10 @@ export class QueryTasksDto {
   termId?: string;
 
   @IsOptional()
+  @IsString()
+  featureId?: string;
+
+  @IsOptional()
   @Type(() => Boolean)
   @IsBoolean()
   onlyOverdue?: boolean;

@@ -19,8 +19,10 @@ import { CreateTaskDto } from "./dto/create-task.dto";
 import { UpdateTaskDto } from "./dto/update-task.dto";
 import { ReassignTaskDto } from "./dto/reassign-task.dto";
 import { UpdateTaskStatusDto } from "./dto/update-task-status.dto";
+import { UpdateTaskPriorityDto } from "./dto/update-task-priority.dto";
 import { AddTaskNoteDto } from "./dto/add-task-note.dto";
 import { QueryTasksDto } from "./dto/query-tasks.dto";
+import { BulkCreateTaskDto } from "./dto/bulk-create-task.dto";
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("tasks")
@@ -31,6 +33,12 @@ export class TasksController {
   @Post()
   create(@Body() dto: CreateTaskDto, @CurrentUser() user: AuthUser) {
     return this.tasksService.create(dto, user);
+  }
+
+  @Roles(Role.MERKEZ_OPERASYON)
+  @Post('bulk')
+  bulkCreate(@Body() dto: BulkCreateTaskDto, @CurrentUser() user: AuthUser) {
+    return this.tasksService.bulkCreate(dto, user);
   }
 
   @Get()
@@ -51,10 +59,26 @@ export class TasksController {
     return this.tasksService.getUpdates(id, user);
   }
 
+  @Get(':id/history')
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
+  getHistory(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.tasksService.getHistory(id, user);
+  }
+
   @Roles(Role.MERKEZ_OPERASYON)
   @Patch(":id")
   update(@Param("id") id: string, @Body() dto: UpdateTaskDto) {
     return this.tasksService.update(id, dto);
+  }
+
+  @Roles(Role.MERKEZ_OPERASYON, Role.KOORDINATOR)
+  @Patch(":id/priority")
+  updatePriority(
+    @Param("id") id: string,
+    @Body() dto: UpdateTaskPriorityDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.tasksService.updatePriority(id, dto, user);
   }
 
   @Roles(Role.MERKEZ_OPERASYON)
