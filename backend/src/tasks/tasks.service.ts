@@ -40,7 +40,7 @@ export class TasksService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
     private readonly configService: ConfigService,
-  ) {}
+  ) { }
 
   private getDueSoonDays(): number {
     return Number(this.configService.get<string>("DUE_SOON_DAYS") ?? 3);
@@ -72,6 +72,25 @@ export class TasksService {
   private assertCanView(task: { assigneeId: string }, user: AuthUser): void {
     if (user.role === Role.IL_SORUMLUSU && task.assigneeId !== user.id) {
       throw new ForbiddenException("Bu göreve erişim yetkiniz yok.");
+    }
+  }
+
+  private assertCoordinatorCanUpdateStatus(
+    task: { status: PrismaStatus; priority: PrismaPriority },
+    user: AuthUser,
+  ): void {
+    if (user.role !== Role.KOORDINATOR) {
+      return;
+    }
+
+    const canIntervene =
+      task.status === PrismaStatus.GECIKTI ||
+      task.priority === PrismaPriority.KRITIK;
+
+    if (!canIntervene) {
+      throw new ForbiddenException(
+        "Koordinatör yalnızca geciken veya kritik görevlerde durum güncelleyebilir.",
+      );
     }
   }
 
@@ -227,6 +246,7 @@ export class TasksService {
   ): Promise<TaskDto> {
     const existing = await this.findTaskOrThrow(id);
     this.assertCanView(existing, user);
+    this.assertCoordinatorCanUpdateStatus(existing, user);
 
     const task = await this.prisma.task.update({
       where: { id },

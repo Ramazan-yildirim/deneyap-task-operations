@@ -25,7 +25,7 @@ import { QueryTasksDto } from "./dto/query-tasks.dto";
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("tasks")
 export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}
+  constructor(private readonly tasksService: TasksService) { }
 
   @Roles(Role.MERKEZ_OPERASYON)
   @Post()
@@ -34,16 +34,19 @@ export class TasksController {
   }
 
   @Get()
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
   findAll(@Query() query: QueryTasksDto, @CurrentUser() user: AuthUser) {
     return this.tasksService.findAll(user, query);
   }
 
   @Get(":id")
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
   findOne(@Param("id") id: string, @CurrentUser() user: AuthUser) {
     return this.tasksService.findOne(id, user);
   }
 
   @Get(":id/updates")
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
   getUpdates(@Param("id") id: string, @CurrentUser() user: AuthUser) {
     return this.tasksService.getUpdates(id, user);
   }
@@ -64,7 +67,7 @@ export class TasksController {
     return this.tasksService.reassign(id, dto, user);
   }
 
-  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU)
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
   @Patch(":id/status")
   updateStatus(
     @Param("id") id: string,

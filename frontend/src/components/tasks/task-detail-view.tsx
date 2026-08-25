@@ -5,7 +5,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import {
   MANUAL_STATUS_OPTIONS,
+  Priority,
   Role,
+  Status,
   STATUS_LABELS,
 } from "@deneyap/shared-types";
 import { useSession } from "@/components/auth/session-provider";
@@ -36,9 +38,14 @@ export function TaskDetailView({ taskId, basePath }: { taskId: string; basePath:
     return <p className="text-sm text-muted-foreground">Yükleniyor...</p>;
   }
 
+  const coordinatorCanIntervene =
+    user.role === Role.KOORDINATOR &&
+    (task.status === Status.GECIKTI || task.priority === Priority.KRITIK);
+
   const canChangeStatus =
     user.role === Role.MERKEZ_OPERASYON ||
-    (user.role === Role.IL_SORUMLUSU && task.assignee.id === user.id);
+    (user.role === Role.IL_SORUMLUSU && task.assignee.id === user.id) ||
+    coordinatorCanIntervene;
   const canReassign = user.role === Role.MERKEZ_OPERASYON;
   const canAddNote =
     user.role === Role.MERKEZ_OPERASYON ||
