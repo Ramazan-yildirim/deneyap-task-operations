@@ -1,5 +1,5 @@
 import { ForbiddenException } from "@nestjs/common";
-import { Role } from "@deneyap/shared-types";
+import { Role, Status } from "@deneyap/shared-types";
 import { TasksService } from "./tasks.service";
 import { AuthUser } from "../common/interfaces/auth-user.interface";
 
@@ -170,5 +170,58 @@ describe("TasksService — tekil görev erişimi (assertCanView)", () => {
 
     const result = await service.findOne("task-1", koordinator);
     expect(result.id).toBe("task-1");
+  });
+});
+
+describe("TasksService — Koordinatör müdahale kuralı", () => {
+  it("Koordinatör, gecikmeyen ve kritik olmayan görevde durum güncelleyemez", async () => {
+    const { service, prisma } = buildService();
+    prisma.task.findUnique.mockResolvedValue(
+      buildFakeTask({ status: "BEKLIYOR", priority: "NORMAL" }),
+    );
+
+    const koordinator: AuthUser = {
+      id: "koordinator-1",
+      email: "koordinator1@deneyap.org",
+      fullName: "Hakan Koç",
+      role: Role.KOORDINATOR,
+      provinceId: null,
+    };
+
+    await expect(
+      service.updateStatus(
+        "task-1",
+        { status: Status.DEVAM_EDIYOR },
+        koordinator,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    expect(prisma.task.update).not.toHaveBeenCalled();
+  });
+
+  it("Koordinatör, geciken görevde durum güncelleyebilir", async () => {
+    const { service, prisma } = buildService();
+    prisma.task.findUnique.mockResolvedValue(
+      buildFakeTask({ status: "GECIKTI", priority: "NORMAL" }),
+    );
+    prisma.task.update.mockResolvedValue(
+      buildFakeTask({ status: "DEVAM_EDIYOR", priority: "NORMAL" }),
+    );
+
+    const koordinator: AuthUser = {
+      id: "koordinator-1",
+      email: "koordinator1@deneyap.org",
+      fullName: "Hakan Koç",
+      role: Role.KOORDINATOR,
+      provinceId: null,
+    };
+
+    const result = await service.updateStatus(
+      "task-1",
+      { status: Status.DEVAM_EDIYOR },
+      koordinator,
+    );
+
+    expect(result.status).toBe(Status.DEVAM_EDIYOR);
+    expect(prisma.task.update).toHaveBeenCalledTimes(1);
   });
 });

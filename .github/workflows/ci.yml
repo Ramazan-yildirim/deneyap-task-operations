@@ -18,6 +18,7 @@ jobs:
       - run: npm run build --workspace=packages/shared-types
       - run: npm run lint --workspace=backend
       - run: npm run test --workspace=backend
+      - run: npm run test --workspace=backend -- tasks.rbac.integration.spec.ts
       - run: npm run build --workspace=backend
 
   frontend:
