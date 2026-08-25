@@ -25,7 +25,12 @@ const taskSchema = z.object({
 
 type TaskFormValues = z.infer<typeof taskSchema>;
 
-export function TaskFormDialog() {
+export interface TaskFormDialogProps {
+  defaultFeatureId?: string;
+  trigger?: React.ReactNode;
+}
+
+export function TaskFormDialog({ defaultFeatureId, trigger }: TaskFormDialogProps = {}) {
   const [open, setOpen] = useState(false);
   const { data: responsibles } = useProvinceResponsibles();
   const { data: terms } = useTerms();
@@ -51,6 +56,7 @@ export function TaskFormDialog() {
       assigneeId: values.assigneeId,
       provinceId: assignee.province.id,
       termId: values.termId,
+      featureId: defaultFeatureId,
       priority: values.priority,
       dueDate: new Date(values.dueDate).toISOString(),
     });
@@ -62,7 +68,7 @@ export function TaskFormDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button>Yeni Görev</Button>
+        {trigger || <Button>Yeni Görev</Button>}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />

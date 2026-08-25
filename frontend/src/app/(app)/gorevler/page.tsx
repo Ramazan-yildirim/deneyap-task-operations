@@ -6,6 +6,7 @@ import { useSession } from "@/components/auth/session-provider";
 import { PageHeader } from "@/components/layout/page-header";
 import { TaskFilterBar } from "@/components/tasks/task-filter-bar";
 import { TaskFormDialog } from "@/components/tasks/task-form-dialog";
+import { BulkTaskFormDialog } from "@/components/tasks/bulk-task-form-dialog";
 import { TaskTable } from "@/components/tasks/task-table";
 import { useTasks } from "@/hooks/use-tasks";
 
@@ -25,7 +26,14 @@ export default function GorevlerPage() {
       <PageHeader
         title="Görev Yönetimi"
         description="Tüm illerdeki görevleri, sorumluları ve termin durumlarını tek çalışma alanından yönetin."
-        action={user.role === Role.MERKEZ_OPERASYON ? <TaskFormDialog /> : undefined}
+        action={
+          user.role === Role.MERKEZ_OPERASYON ? (
+            <div className="flex items-center gap-2">
+              <BulkTaskFormDialog />
+              <TaskFormDialog />
+            </div>
+          ) : undefined
+        }
       />
       <TaskFilterBar />
       {isLoading ? (

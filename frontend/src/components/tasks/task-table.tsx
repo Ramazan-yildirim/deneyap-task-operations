@@ -37,6 +37,7 @@ export function TaskTable({
             <tr className="border-b border-border bg-muted/55 text-left text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
               <th className="px-5 py-3.5">Görev</th>
               <th className="px-4 py-3.5">İl</th>
+              <th className="px-4 py-3.5">Bağlantı / Talep</th>
               {showAssignee ? <th className="px-4 py-3.5">Sorumlu</th> : null}
               <th className="px-4 py-3.5">Öncelik</th>
               <th className="px-4 py-3.5">Durum</th>
@@ -54,6 +55,15 @@ export function TaskTable({
                   <p className="mt-1 text-[11px] text-muted-foreground">#{task.id.slice(0, 8).toUpperCase()}</p>
                 </td>
                 <td className="px-4 py-4 text-muted-foreground">{task.province.name}</td>
+                <td className="px-4 py-4">
+                  {task.feature?.epic?.demand ? (
+                    <Link href={`/talepler/${task.feature.epic.demand.id}`} className="inline-flex max-w-[150px] truncate text-xs font-medium bg-primary/10 text-primary px-2.5 py-1 rounded-md hover:bg-primary/20 transition-colors" title={task.feature.epic.demand.title}>
+                      {task.feature.epic.demand.title}
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-muted-foreground/50">-</span>
+                  )}
+                </td>
                 {showAssignee ? <td className="px-4 py-4 text-muted-foreground">{task.assignee.fullName}</td> : null}
                 <td className="px-4 py-4"><TaskPriorityBadge priority={task.priority} /></td>
                 <td className="px-4 py-4"><TaskStatusBadge status={task.status} /></td>
