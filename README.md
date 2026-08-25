@@ -10,7 +10,7 @@ Görevler bugüne kadar İzlence, Excel, e-posta ve mesajlaşma kanalları aras�
 |---|---|
 | **Merkez Operasyon Ekibi** | Görev oluşturur, İl Sorumlusu'na atar, tüm görevleri merkezi olarak izler. |
 | **İl Sorumlusu** | Yalnızca kendisine atanan görevleri görür, durumunu günceller, ilerleme notu ekler. |
-| **Koordinatör** | Tüm görevleri (özellikle geciken/kritik olanları) il/dönem/sorumlu bazında filtreler, rapor alır. |
+| **Koordinatör** | Tüm görevleri (özellikle geciken/kritik olanları) il/dönem/sorumlu bazında filtreler, rapor alır ve geciken/kritik görevlerde durum müdahalesi yapar. |
 | **Yetkili Yönetici** | Tamamlanma oranı ve gecikme raporlarını salt okunur izler. |
 
 ## Özellikler

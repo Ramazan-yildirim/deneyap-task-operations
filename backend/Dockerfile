@@ -33,6 +33,8 @@ COPY --from=backend_build /app/packages/shared-types ./packages/shared-types
 COPY --from=backend_build /app/backend/dist ./backend/dist
 COPY --from=backend_build /app/backend/prisma ./backend/prisma
 COPY --from=backend_build /app/backend/prisma.config.ts ./backend/prisma.config.ts
+COPY --from=backend_build /app/backend/tsconfig.json ./backend/tsconfig.json
+COPY --from=backend_build /app/backend/tsconfig.build.json ./backend/tsconfig.build.json
 COPY --from=backend_build /app/backend/package.json ./backend/package.json
 
 WORKDIR /app/backend
