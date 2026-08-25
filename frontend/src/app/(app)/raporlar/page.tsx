@@ -13,6 +13,7 @@ import {
   useProvinceBreakdown,
   useTermBreakdown,
 } from "@/hooks/use-reports";
+import { TurkeyMap } from "@/components/dashboard/turkey-map";
 
 export default function RaporlarPage() {
   const { data: summary, isLoading } = useDashboardSummary();
@@ -46,6 +47,18 @@ export default function RaporlarPage() {
         </CardHeader>
         <CardContent className="pt-5">
           <StatusBreakdownChart byStatus={summary.byStatus} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="border-b border-border/80">
+          <CardTitle>🗺️ İl Bazlı Başarı Haritası</CardTitle>
+          <p className="text-xs text-muted-foreground">
+            İllerin görev tamamlanma oranına göre renk kodlu görünümü. Üzerine gelin, detayları görün.
+          </p>
+        </CardHeader>
+        <CardContent className="pt-5">
+          <TurkeyMap />
         </CardContent>
       </Card>
 

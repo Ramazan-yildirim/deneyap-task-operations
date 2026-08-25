@@ -11,4 +11,10 @@ export class ProvincesController {
   findAll() {
     return this.provincesService.findAll();
   }
+
+  @Get("map-stats")
+  getMapStats() {
+    return this.provincesService.getMapStats();
+  }
 }
+

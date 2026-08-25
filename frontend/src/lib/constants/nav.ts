@@ -1,4 +1,4 @@
-import { BarChart3, Bell, ClipboardList, ListChecks, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, ClipboardList, ListChecks, Layers, type LucideIcon } from "lucide-react";
 import { Role } from "@deneyap/shared-types";
 
 export interface NavItem {
@@ -10,6 +10,7 @@ export interface NavItem {
 export const NAV_ITEMS_BY_ROLE: Record<Role, NavItem[]> = {
   [Role.MERKEZ_OPERASYON]: [
     { href: "/gorevler", label: "Görevler", icon: ClipboardList },
+    { href: "/talepler", label: "Talepler", icon: Layers },
     { href: "/bildirimler", label: "Bildirimler", icon: Bell },
   ],
   [Role.IL_SORUMLUSU]: [
@@ -18,6 +19,7 @@ export const NAV_ITEMS_BY_ROLE: Record<Role, NavItem[]> = {
   ],
   [Role.KOORDINATOR]: [
     { href: "/gorevler", label: "Görevler", icon: ClipboardList },
+    { href: "/talepler", label: "Talepler", icon: Layers },
     { href: "/raporlar", label: "Raporlar", icon: BarChart3 },
     { href: "/bildirimler", label: "Bildirimler", icon: Bell },
   ],
