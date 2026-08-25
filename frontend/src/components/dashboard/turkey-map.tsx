@@ -124,7 +124,8 @@ export function TurkeyMap() {
         float
         className="!bg-card !text-foreground !border !border-border !shadow-xl !rounded-lg !p-0 !opacity-100"
         style={{ zIndex: 50 }}
-        render={({ content: geoName }) => {
+        render={({ content: rawContent }) => {
+          const geoName = typeof rawContent === "string" ? rawContent : "";
           if (!geoName) return null;
           
           const hoveredStat = findStat(geoName) || {
@@ -182,10 +183,6 @@ export function TurkeyMap() {
         <LegendItem color="hsl(38 92% 50%)" label="%31–70 Gelişmeli" />
         <LegendItem color="hsl(142 71% 45%)" label="%71–100 Başarılı" />
         <LegendItem color="hsl(220 9% 46%)" label="Görev Yok" />
-      </div>
-    </div>
-  );
-} yok" />
       </div>
     </div>
   );

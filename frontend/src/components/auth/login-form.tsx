@@ -73,13 +73,13 @@ export function LoginForm() {
             autoComplete="email"
             placeholder="ad.soyad@deneyap.org"
             aria-invalid={Boolean(errors.email)}
-            className="auth-input pl-10"
+            className="auth-input !pl-10"
             {...register("email")}
           />
         </div>
-        {errors.email ? (
-          <p className="text-xs font-medium text-red-600">{errors.email.message}</p>
-        ) : null}
+        <p className="min-h-[1.1rem] text-xs font-medium text-red-600">
+          {errors.email?.message ?? ""}
+        </p>
       </div>
 
       {/* ── Password ── */}
@@ -100,13 +100,13 @@ export function LoginForm() {
             autoComplete="current-password"
             placeholder="••••••••"
             aria-invalid={Boolean(errors.password)}
-            className="auth-input pl-10"
+            className="auth-input !pl-10"
             {...register("password")}
           />
         </div>
-        {errors.password ? (
-          <p className="text-xs font-medium text-red-600">{errors.password.message}</p>
-        ) : null}
+        <p className="min-h-[1.1rem] text-xs font-medium text-red-600">
+          {errors.password?.message ?? ""}
+        </p>
       </div>
 
       {/* ── Submit Button ── */}

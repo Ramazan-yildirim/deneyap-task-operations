@@ -202,7 +202,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   border-radius: 0.6rem;
   border: 1.5px solid #d4dde8;
   background: #ffffff;
-  padding: 0.5rem 0.95rem;
+  padding: 0.5rem 0.95rem 0.5rem 2.75rem;
   font-size: 0.9rem;
   color: #0c182b;
   transition: all 200ms ease;
