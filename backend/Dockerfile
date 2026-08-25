@@ -40,5 +40,5 @@ COPY --from=backend_build /app/backend/package.json ./backend/package.json
 WORKDIR /app/backend
 EXPOSE 3001
 
-# Kapsayıcı her başladığında bekleyen migration'ları uygular, sonra sunucuyu başlatır.
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+# Kapsayıcı her başladığında schema'yı DB ile senkronize eder, sonra sunucuyu başlatır.
+CMD ["sh", "-c", "npx prisma db push --accept-data-loss && node dist/main.js"]

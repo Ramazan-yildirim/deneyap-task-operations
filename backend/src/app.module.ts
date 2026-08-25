@@ -11,6 +11,9 @@ import { TasksModule } from "./tasks/tasks.module";
 import { NotificationsModule } from "./notifications/notifications.module";
 import { ReportsModule } from "./reports/reports.module";
 import { OverdueModule } from "./jobs/overdue/overdue.module";
+import { DemandsModule } from './demands/demands.module';
+import { EpicsModule } from './epics/epics.module';
+import { FeaturesModule } from './features/features.module';
 
 @Module({
   imports: [
@@ -34,6 +37,9 @@ import { OverdueModule } from "./jobs/overdue/overdue.module";
     NotificationsModule,
     ReportsModule,
     OverdueModule,
+    DemandsModule,
+    EpicsModule,
+    FeaturesModule,
   ],
 })
 export class AppModule {}

@@ -53,7 +53,12 @@ model User {
   createdTasks  Task[]         @relation("TaskCreator")
   assignedTasks Task[]         @relation("TaskAssignee")
   taskUpdates   TaskUpdate[]
+  taskHistories TaskHistory[]
   notifications Notification[]
+  
+  createdDemands Demand[]
+  createdEpics   Epic[]
+  createdFeatures Feature[]
 
   @@index([role])
   @@index([provinceId])
@@ -101,11 +106,21 @@ model Task {
   completedAt       DateTime?
   /// Overdue job'ın "yaklaşıyor" bildirimini tekrar üretmemesi için idempotency alanı.
   dueSoonNotifiedAt DateTime?
+  /// İl sorumlusunun görevi tamamlarken sunduğu kanıt linki (Drive/Docs URL veya dosya URL).
+  evidenceUrl       String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  featureId String?
+  feature   Feature? @relation(fields: [featureId], references: [id])
+
+  parentId String?
+  parentTask Task? @relation("Subtasks", fields: [parentId], references: [id])
+  subtasks Task[] @relation("Subtasks")
+
   updates       TaskUpdate[]
+  histories     TaskHistory[]
   notifications Notification[]
 
   @@index([status])
@@ -113,6 +128,8 @@ model Task {
   @@index([assigneeId])
   @@index([termId])
   @@index([dueDate])
+  @@index([featureId])
+  @@index([parentId])
 }
 
 model TaskUpdate {
@@ -134,6 +151,26 @@ model TaskUpdate {
   @@index([taskId])
 }
 
+/// Görev durum geçişlerinin denetim kaydı (audit log). TaskUpdate'e ek olarak tutulur.
+model TaskHistory {
+  id        String  @id @default(uuid())
+  taskId    String
+  task      Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  /// Null ise bu değişikliği bir sistem job'ı (ör. overdue) yaptı.
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id])
+
+  oldStatus Status?
+  newStatus Status
+  note      String?
+
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+  @@index([userId])
+}
+
 model Notification {
   id     String @id @default(uuid())
   userId String
@@ -148,4 +185,63 @@ model Notification {
   createdAt DateTime         @default(now())
 
   @@index([userId, isRead])
+}
+
+model Demand {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  status      Status   @default(BEKLIYOR)
+  
+  creatorId   String
+  creator     User     @relation(fields: [creatorId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  epics       Epic[]
+  
+  @@index([status])
+}
+
+model Epic {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  status      Status   @default(BEKLIYOR)
+
+  demandId    String
+  demand      Demand   @relation(fields: [demandId], references: [id], onDelete: Cascade)
+
+  creatorId   String
+  creator     User     @relation(fields: [creatorId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  features    Feature[]
+
+  @@index([demandId])
+  @@index([status])
+}
+
+model Feature {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  status      Status   @default(BEKLIYOR)
+
+  epicId      String
+  epic        Epic     @relation(fields: [epicId], references: [id], onDelete: Cascade)
+
+  creatorId   String
+  creator     User     @relation(fields: [creatorId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tasks       Task[]
+
+  @@index([epicId])
+  @@index([status])
 }
