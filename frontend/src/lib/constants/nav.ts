@@ -11,6 +11,7 @@ export const NAV_ITEMS_BY_ROLE: Record<Role, NavItem[]> = {
   [Role.MERKEZ_OPERASYON]: [
     { href: "/gorevler", label: "Görevler", icon: ClipboardList },
     { href: "/talepler", label: "Talepler", icon: Layers },
+    { href: "/raporlar", label: "Raporlar", icon: BarChart3 },
     { href: "/bildirimler", label: "Bildirimler", icon: Bell },
   ],
   [Role.IL_SORUMLUSU]: [
