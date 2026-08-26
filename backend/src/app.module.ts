@@ -14,6 +14,7 @@ import { OverdueModule } from "./jobs/overdue/overdue.module";
 import { DemandsModule } from './demands/demands.module';
 import { EpicsModule } from './epics/epics.module';
 import { FeaturesModule } from './features/features.module';
+import { AiModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { FeaturesModule } from './features/features.module';
     DemandsModule,
     EpicsModule,
     FeaturesModule,
+    AiModule,
   ],
 })
 export class AppModule {}

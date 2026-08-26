@@ -5,7 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { Priority, PRIORITY_LABELS } from "@deneyap/shared-types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { useProvinceResponsibles } from "@/hooks/use-users";
 import { useTerms } from "@/hooks/use-terms";
 import { useCreateTask } from "@/hooks/use-tasks";
+import { useGenerateTaskDescription } from "@/hooks/use-ai";
 
 const taskSchema = z.object({
   title: z.string().min(3, "Başlık en az 3 karakter olmalı."),
@@ -35,16 +36,31 @@ export function TaskFormDialog({ defaultFeatureId, trigger }: TaskFormDialogProp
   const { data: responsibles } = useProvinceResponsibles();
   const { data: terms } = useTerms();
   const createTask = useCreateTask();
+  const generateAiDescription = useGenerateTaskDescription();
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<TaskFormValues>({
     resolver: zodResolver(taskSchema),
     defaultValues: { priority: Priority.NORMAL },
   });
+
+  const titleValue = watch("title");
+
+  async function handleAiGenerate() {
+    if (!titleValue || titleValue.trim().length < 3) return;
+    try {
+      const generated = await generateAiDescription.mutateAsync(titleValue.trim());
+      setValue("description", generated);
+    } catch {
+      // ignore
+    }
+  }
 
   async function onSubmit(values: TaskFormValues) {
     const assignee = responsibles?.find((r) => r.id === values.assigneeId);
@@ -92,7 +108,21 @@ export function TaskFormDialog({ defaultFeatureId, trigger }: TaskFormDialogProp
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="description">Açıklama</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="description">Açıklama</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleAiGenerate}
+                  disabled={!titleValue || titleValue.trim().length < 3 || generateAiDescription.isPending}
+                  className="h-7 gap-1 px-2 text-xs font-semibold text-primary hover:text-primary/80"
+                  title="Başlığa göre yapay zeka ile otomatik açıklama üretin"
+                >
+                  <Sparkles className={`h-3.5 w-3.5 ${generateAiDescription.isPending ? "animate-spin text-amber-500" : "text-primary"}`} />
+                  {generateAiDescription.isPending ? "Oluşturuluyor..." : "YZ ile Açıklama Yaz"}
+                </Button>
+              </div>
               <textarea
                 id="description"
                 rows={3}
