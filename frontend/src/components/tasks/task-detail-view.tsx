@@ -130,12 +130,12 @@ export function TaskDetailView({ taskId, basePath }: { taskId: string; basePath:
               label="Öncelik"
               value={<TaskPriorityBadge priority={task.priority} />}
             />
-            {(task as any).evidenceUrl && (
+            {task.evidenceUrl && (
               <Info
                 label="Kanıt Linki"
                 value={
                   <a
-                    href={(task as any).evidenceUrl}
+                    href={task.evidenceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1 text-primary hover:underline text-sm"

@@ -97,6 +97,25 @@ export class TasksService {
     }
   }
 
+  private assertCoordinatorCanUpdatePriority(
+    task: { status: PrismaStatus; priority: PrismaPriority },
+    user: AuthUser,
+  ): void {
+    if (user.role !== Role.KOORDINATOR) {
+      return;
+    }
+
+    const canIntervene =
+      task.status === PrismaStatus.GECIKTI ||
+      task.priority === PrismaPriority.KRITIK;
+
+    if (!canIntervene) {
+      throw new ForbiddenException(
+        "Koordinatör yalnızca geciken veya kritik görevlerde öncelik güncelleyebilir.",
+      );
+    }
+  }
+
   async create(dto: CreateTaskDto, creator: AuthUser): Promise<TaskDto> {
     const assignee = await this.prisma.user.findUnique({
       where: { id: dto.assigneeId },
@@ -124,6 +143,14 @@ export class TasksService {
             authorId: creator.id,
             statusFrom: null,
             statusTo: PrismaStatus.BEKLIYOR,
+            note: "Görev oluşturuldu.",
+          },
+        },
+        histories: {
+          create: {
+            userId: creator.id,
+            oldStatus: null,
+            newStatus: PrismaStatus.BEKLIYOR,
             note: "Görev oluşturuldu.",
           },
         },
@@ -373,6 +400,7 @@ export class TasksService {
   ): Promise<TaskDto> {
     const existing = await this.findTaskOrThrow(id);
     this.assertCanView(existing, user);
+    this.assertCoordinatorCanUpdatePriority(existing, user);
 
     const task = await this.prisma.task.update({
       where: { id },

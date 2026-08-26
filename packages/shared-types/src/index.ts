@@ -144,6 +144,8 @@ export interface TaskDto {
       };
     };
   } | null;
+  /** İl sorumlusunun görevi tamamlarken sunduğu kanıt linki (Drive/Docs URL veya dosya URL). */
+  evidenceUrl?: string | null;
   /** Backend tarafında hesaplanır: termine kalan gün negatifse geçmiş demektir. */
   daysUntilDue: number;
   isDueSoon: boolean;

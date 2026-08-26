@@ -80,6 +80,7 @@ export function mapTaskToDto(task: TaskWithRelations, dueSoonDays: number): Task
       : null,
     daysUntilDue,
     isDueSoon,
+    evidenceUrl: task.evidenceUrl ?? null,
   };
 }
 
