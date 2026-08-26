@@ -3,6 +3,8 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Bell } from "lucide-react";
 import Link from "next/link";
+import { Role } from "@deneyap/shared-types";
+import { useSession } from "@/components/auth/session-provider";
 import {
   useMarkNotificationRead,
   useNotifications,
@@ -12,12 +14,19 @@ import { formatDateTime } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 export function NotificationDropdown() {
+  const user = useSession();
   const { data: unread } = useUnreadNotificationCount();
   const { data: notifications } = useNotifications();
   const markRead = useMarkNotificationRead();
 
   const count = unread?.count ?? 0;
   const items = notifications?.slice(0, 8) ?? [];
+
+  /** Rolüne göre görev detay path'i döner */
+  function taskPath(taskId: string): string {
+    const base = user.role === Role.IL_SORUMLUSU ? "/gorevlerim" : "/gorevler";
+    return `${base}/${taskId}`;
+  }
 
   return (
     <DropdownMenu.Root>
@@ -50,23 +59,36 @@ export function NotificationDropdown() {
             </p>
           )}
           <div className="flex max-h-80 flex-col gap-0.5 overflow-y-auto">
-            {items.map((n) => (
-              <DropdownMenu.Item
-                key={n.id}
-                onSelect={() => {
-                  if (!n.isRead) markRead.mutate(n.id);
-                }}
-                className={cn(
-                  "cursor-pointer rounded-md px-2 py-2 text-sm outline-none hover:bg-muted",
-                  !n.isRead && "bg-blue-50",
-                )}
-              >
-                <p className="text-foreground">{n.message}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {formatDateTime(n.createdAt)}
-                </p>
-              </DropdownMenu.Item>
-            ))}
+            {items.map((n) => {
+              const href = n.taskId ? taskPath(n.taskId) : null;
+              const content = (
+                <>
+                  <p className="text-foreground">{n.message}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {formatDateTime(n.createdAt)}
+                  </p>
+                </>
+              );
+              return (
+                <DropdownMenu.Item
+                  key={n.id}
+                  asChild={!!href}
+                  onSelect={() => {
+                    if (!n.isRead) markRead.mutate(n.id);
+                  }}
+                  className={cn(
+                    "cursor-pointer rounded-md px-2 py-2 text-sm outline-none hover:bg-muted",
+                    !n.isRead && "bg-blue-50",
+                  )}
+                >
+                  {href ? (
+                    <Link href={href}>{content}</Link>
+                  ) : (
+                    <div>{content}</div>
+                  )}
+                </DropdownMenu.Item>
+              );
+            })}
           </div>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <DropdownMenu.Item asChild>

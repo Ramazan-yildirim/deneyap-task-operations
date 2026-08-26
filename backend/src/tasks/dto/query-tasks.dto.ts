@@ -33,6 +33,10 @@ export class QueryTasksDto {
   onlyOverdue?: boolean;
 
   @IsOptional()
+  @IsString()
+  search?: string;
+
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)

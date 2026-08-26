@@ -18,6 +18,7 @@ export interface TaskFilters {
   termId?: string;
   featureId?: string;
   onlyOverdue?: boolean;
+  search?: string;
   page?: number;
   pageSize?: number;
 }

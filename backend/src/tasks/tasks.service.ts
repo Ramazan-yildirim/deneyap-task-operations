@@ -64,6 +64,14 @@ export class TasksService {
       termId: query.termId,
       featureId: query.featureId,
       ...(query.onlyOverdue ? { status: PrismaStatus.GECIKTI } : {}),
+      ...(query.search
+        ? {
+            OR: [
+              { title: { contains: query.search, mode: "insensitive" } },
+              { description: { contains: query.search, mode: "insensitive" } },
+            ],
+          }
+        : {}),
     };
 
     if (user.role === Role.IL_SORUMLUSU) {

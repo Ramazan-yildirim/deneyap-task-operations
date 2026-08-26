@@ -42,25 +42,25 @@ export class TasksController {
   }
 
   @Get()
-  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR, Role.YETKILI_YONETICI)
   findAll(@Query() query: QueryTasksDto, @CurrentUser() user: AuthUser) {
     return this.tasksService.findAll(user, query);
   }
 
   @Get(":id")
-  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR, Role.YETKILI_YONETICI)
   findOne(@Param("id") id: string, @CurrentUser() user: AuthUser) {
     return this.tasksService.findOne(id, user);
   }
 
   @Get(":id/updates")
-  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR, Role.YETKILI_YONETICI)
   getUpdates(@Param("id") id: string, @CurrentUser() user: AuthUser) {
     return this.tasksService.getUpdates(id, user);
   }
 
   @Get(':id/history')
-  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR)
+  @Roles(Role.MERKEZ_OPERASYON, Role.IL_SORUMLUSU, Role.KOORDINATOR, Role.YETKILI_YONETICI)
   getHistory(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     return this.tasksService.getHistory(id, user);
   }
