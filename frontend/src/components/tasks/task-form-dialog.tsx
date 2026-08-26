@@ -44,6 +44,7 @@ export function TaskFormDialog({ defaultFeatureId, trigger }: TaskFormDialogProp
     reset,
     watch,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm<TaskFormValues>({
     resolver: zodResolver(taskSchema),
@@ -52,13 +53,18 @@ export function TaskFormDialog({ defaultFeatureId, trigger }: TaskFormDialogProp
 
   const titleValue = watch("title");
 
-  async function handleAiGenerate() {
-    if (!titleValue || titleValue.trim().length < 3) return;
+  async function handleAiGenerate(e?: React.MouseEvent) {
+    e?.preventDefault();
+    e?.stopPropagation();
+    const currentTitle = getValues("title") || titleValue;
+    if (!currentTitle || currentTitle.trim().length < 3) return;
     try {
-      const generated = await generateAiDescription.mutateAsync(titleValue.trim());
-      setValue("description", generated);
-    } catch {
-      // ignore
+      const generated = await generateAiDescription.mutateAsync(currentTitle.trim());
+      if (generated) {
+        setValue("description", generated, { shouldValidate: true, shouldDirty: true });
+      }
+    } catch (err) {
+      console.error("AI Description Error:", err);
     }
   }
 

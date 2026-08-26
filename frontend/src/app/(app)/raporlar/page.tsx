@@ -34,10 +34,14 @@ export default function RaporlarPage() {
   const { data: termRows } = useTermBreakdown();
 
   const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const analyzeMutation = useAnalyzeReport();
+
+  const loading = isAnalyzing || analyzeMutation.isPending;
 
   async function handleAnalyze() {
     if (!summary) return;
+    setIsAnalyzing(true);
     try {
       const topProvinces = (provinceRows ?? [])
         .sort((a, b) => b.overdueCount - a.overdueCount)
@@ -52,8 +56,10 @@ export default function RaporlarPage() {
         topOverdueProvinces: topProvinces,
       });
       setAiAnalysis(res);
-    } catch {
-      // ignore
+    } catch (err) {
+      console.error("AI Report Analysis Error:", err);
+    } finally {
+      setIsAnalyzing(false);
     }
   }
 
@@ -70,21 +76,21 @@ export default function RaporlarPage() {
         action={
           <Button
             onClick={handleAnalyze}
-            disabled={analyzeMutation.isPending}
+            disabled={loading}
             className="gap-2 bg-gradient-to-r from-primary via-indigo-600 to-violet-600 text-white shadow-md hover:opacity-90"
           >
-            {analyzeMutation.isPending ? (
+            {loading ? (
               <RefreshCw className="h-4 w-4 animate-spin" />
             ) : (
               <Sparkles className="h-4 w-4 text-amber-300" />
             )}
-            <span>{analyzeMutation.isPending ? "Yapay Zeka Analiz Ediyor..." : "YZ Operasyonel Analiz"}</span>
+            <span>{loading ? "Yapay Zeka Analiz Ediyor..." : "YZ Operasyonel Analiz"}</span>
           </Button>
         }
       />
 
       {/* Yapay Zeka Analiz Kutusu */}
-      {(aiAnalysis || analyzeMutation.isPending) && (
+      {(aiAnalysis || loading) && (
         <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-5 shadow-sm dark:border-indigo-800 dark:bg-indigo-950/20">
           <div className="flex flex-row items-center justify-between border-b border-indigo-100 pb-3 dark:border-indigo-800/40">
             <div className="flex items-center gap-2.5">
@@ -104,15 +110,15 @@ export default function RaporlarPage() {
               variant="outline"
               size="sm"
               onClick={handleAnalyze}
-              disabled={analyzeMutation.isPending}
+              disabled={loading}
               className="h-8 gap-1.5 border-indigo-200 bg-white text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-300"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${analyzeMutation.isPending ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               Yenile
             </Button>
           </div>
           <div className="pt-4">
-            {analyzeMutation.isPending ? (
+            {loading ? (
               <div className="flex flex-col items-center gap-2 py-6 text-center">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 animate-pulse dark:bg-indigo-900/50">
                   <Zap className="h-5 w-5" />
