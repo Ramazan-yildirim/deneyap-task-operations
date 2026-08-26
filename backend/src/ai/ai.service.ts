@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 const GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
 
 @Injectable()
 export class AiService {
@@ -15,7 +15,10 @@ export class AiService {
   private async callGemini(prompt: string): Promise<string> {
     const response = await fetch(`${GEMINI_API_URL}?key=${this.apiKey}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-goog-api-key": this.apiKey,
+      },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.7, maxOutputTokens: 512 },
@@ -23,6 +26,8 @@ export class AiService {
     });
 
     if (!response.ok) {
+      const errText = await response.text();
+      console.error("Gemini API Error:", response.status, errText);
       throw new Error(`Gemini API hatası: ${response.status}`);
     }
 
