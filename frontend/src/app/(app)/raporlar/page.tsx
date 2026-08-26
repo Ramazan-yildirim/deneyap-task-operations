@@ -85,50 +85,75 @@ export default function RaporlarPage() {
 
       {/* Yapay Zeka Analiz Kutusu */}
       {(aiAnalysis || analyzeMutation.isPending) && (
-        <Card className="border-indigo-200 bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/60 shadow-sm dark:border-indigo-900/50 dark:from-indigo-950/20 dark:via-background dark:to-violet-950/10">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-indigo-100/80 pb-3 pt-4 dark:border-indigo-900/30">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-                <Bot className="h-4 w-4" />
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-5 shadow-sm dark:border-indigo-800 dark:bg-indigo-950/20">
+          <div className="flex flex-row items-center justify-between border-b border-indigo-100 pb-3 dark:border-indigo-800/40">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow">
+                <Bot className="h-5 w-5" />
               </div>
               <div>
-                <CardTitle className="text-sm font-bold text-indigo-950 dark:text-indigo-200">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Gemini YZ Operasyon Analizi & Stratejik Öneriler
-                </CardTitle>
-                <p className="text-[11px] text-muted-foreground">
+                </h3>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Gerçek zamanlı görev ve il performans verileri yapay zeka ile yorumlandı
                 </p>
               </div>
             </div>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={handleAnalyze}
               disabled={analyzeMutation.isPending}
-              className="h-8 gap-1 text-xs text-indigo-700 hover:bg-indigo-100/50 dark:text-indigo-300"
+              className="h-8 gap-1.5 border-indigo-200 bg-white text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-300"
             >
-              <RefreshCw className={`h-3 w-3 ${analyzeMutation.isPending ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${analyzeMutation.isPending ? "animate-spin" : ""}`} />
               Yenile
             </Button>
-          </CardHeader>
-          <CardContent className="pt-4">
+          </div>
+          <div className="pt-4">
             {analyzeMutation.isPending ? (
-              <div className="flex flex-col gap-2 py-4 text-center">
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 animate-pulse dark:bg-indigo-900/40">
+              <div className="flex flex-col items-center gap-2 py-6 text-center">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 animate-pulse dark:bg-indigo-900/50">
                   <Zap className="h-5 w-5" />
                 </div>
-                <p className="text-sm font-medium text-foreground">Veriler analiz ediliyor...</p>
-                <p className="text-xs text-muted-foreground">Türkiye geneli gecikme ve tamamlama oranları değerlendiriliyor.</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">Veriler analiz ediliyor...</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">Türkiye geneli gecikme ve tamamlama oranları değerlendiriliyor.</p>
               </div>
             ) : (
-              <div className="prose prose-sm max-w-none text-foreground">
-                <div className="space-y-2 text-sm leading-relaxed whitespace-pre-line text-slate-800 dark:text-slate-200">
-                  {aiAnalysis}
-                </div>
+              <div className="flex flex-col gap-2.5">
+                {aiAnalysis
+                  ?.split("\n")
+                  .filter((line) => line.trim().length > 0)
+                  .map((line, idx) => {
+                    const badgeStyles = [
+                      { bg: "bg-blue-100 text-blue-800 border-blue-200", label: "Genel Durum" },
+                      { bg: "bg-amber-100 text-amber-800 border-amber-200", label: "Kritik Risk" },
+                      { bg: "bg-emerald-100 text-emerald-800 border-emerald-200", label: "Önerilen Aksiyon" },
+                    ];
+                    const badge = badgeStyles[idx % badgeStyles.length];
+                    const cleanLine = line.replace(/^[0-9]+[\.\-\)]\s*/, "");
+
+                    return (
+                      <div
+                        key={idx}
+                        className="flex flex-col sm:flex-row sm:items-start gap-2.5 rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                      >
+                        <span
+                          className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-bold ${badge.bg}`}
+                        >
+                          {badge.label}
+                        </span>
+                        <p className="text-sm font-semibold leading-relaxed text-slate-900 dark:text-slate-100">
+                          {cleanLine}
+                        </p>
+                      </div>
+                    );
+                  })}
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
